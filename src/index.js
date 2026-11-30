@@ -198,16 +198,17 @@ export default async function fetch(url, options_) {
 						};
 
 						// when forwarding sensitive headers like "Authorization",
-						// "WWW-Authenticate", and "Cookie" to untrusted targets,
-						// headers will be ignored when following a redirect to a domain
-						// that is not a subdomain match or exact match of the initial domain.
+						// "WWW-Authenticate", "Cookie" and "Proxy-Authorization"
+						// to untrusted targets, headers will be ignored when
+						// following a redirect to a domain that is not a
+						// subdomain match or exact match of the initial domain.
 						// For example, a redirect from "foo.com" to either "foo.com" or "sub.foo.com"
 						// will forward the sensitive headers, but a redirect to "bar.com" will not.
 						// headers will also be ignored when following a redirect to a domain using
 						// a different protocol. For example, a redirect from "https://foo.com" to "http://foo.com"
 						// will not forward the sensitive headers
 						if (!isDomainOrSubdomain(request.url, locationURL) || !isSameProtocol(request.url, locationURL)) {
-							for (const name of ['authorization', 'www-authenticate', 'cookie', 'cookie2']) {
+							for (const name of ['authorization', 'www-authenticate', 'cookie', 'cookie2', 'proxy-authorization']) {
 								requestOptions.headers.delete(name);
 							}
 						}

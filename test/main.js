@@ -529,6 +529,26 @@ describe('node-fetch', () => {
 		expect(headers.get('authorization')).to.equal('is=authorization');
 	});
 
+	it('should not forward proxy-authorization to 3th party', async () => {
+		const other = new TestServer('127.0.0.1');
+		await other.start();
+
+		try {
+			const res = await fetch(`${base}redirect-to/302/http://${other.hostname}:${other.port}/inspect`, {
+				headers: new Headers({
+					'proxy-authorization': 'gets=removed',
+					'other-safe-headers': 'stays'
+				})
+			});
+
+			const headers = new Headers((await res.json()).headers);
+			expect(headers.get('other-safe-headers')).to.equal('stays');
+			expect(headers.get('proxy-authorization')).to.equal(null);
+		} finally {
+			await other.stop();
+		}
+	});
+
 	it('isDomainOrSubdomain', () => {
 		// Forwarding headers to same (sub)domain are OK
 		expect(isDomainOrSubdomain('http://a.com', 'http://a.com')).to.be.true;
