@@ -535,11 +535,12 @@ describe('node-fetch', () => {
 		expect(isDomainOrSubdomain('http://a.com', 'http://www.a.com')).to.be.true;
 		expect(isDomainOrSubdomain('http://a.com', 'http://foo.bar.a.com')).to.be.true;
 
-		// Forwarding headers to parent domain, another sibling or a totally other domain is not ok
+		// Forwarding headers to parent domain, another sibling, a different port, or a totally other domain is not ok
 		expect(isDomainOrSubdomain('http://b.com', 'http://a.com')).to.be.false;
 		expect(isDomainOrSubdomain('http://www.a.com', 'http://a.com')).to.be.false;
 		expect(isDomainOrSubdomain('http://bob.uk.com', 'http://uk.com')).to.be.false;
 		expect(isDomainOrSubdomain('http://bob.uk.com', 'http://xyz.uk.com')).to.be.false;
+		expect(isDomainOrSubdomain('http://a.com:8080', 'http://a.com:8081')).to.be.false;
 	});
 
 	it('should not forward secure headers to changed protocol', async () => {
