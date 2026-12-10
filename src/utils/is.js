@@ -66,10 +66,10 @@ export const isAbortSignal = object => {
  * @param {string|URL} destination
  */
 export const isDomainOrSubdomain = (destination, original) => {
-	const orig = new URL(original).hostname;
-	const dest = new URL(destination).hostname;
+	const orig = new URL(original);
+	const dest = new URL(destination);
 
-	return orig === dest || orig.endsWith(`.${dest}`);
+	return orig.port === dest.port && (orig.hostname === dest.hostname || orig.hostname.endsWith(`.${dest.hostname}`));
 };
 
 /**
