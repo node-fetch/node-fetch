@@ -94,7 +94,7 @@ export default class Response extends Body {
 			statusText: this.statusText,
 			headers: this.headers,
 			ok: this.ok,
-			redirected: this.redirected,
+			counter: this[INTERNALS].counter,
 			size: this.size,
 			highWaterMark: this.highWaterMark
 		});
