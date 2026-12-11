@@ -153,6 +153,13 @@ describe('Response', () => {
 		});
 	});
 
+	it('should keep redirected and type when cloning', () => {
+		const res = new Response('a=1', {counter: 1});
+		expect(res.redirected).to.be.true;
+		expect(res.clone().redirected).to.be.true;
+		expect(Response.error().clone().type).to.equal('error');
+	});
+
 	it('should support stream as body', () => {
 		const body = stream.Readable.from('a=1');
 		const res = new Response(body);

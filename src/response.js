@@ -36,7 +36,7 @@ export default class Response extends Body {
 		}
 
 		this[INTERNALS] = {
-			type: 'default',
+			type: options.type || 'default',
 			url: options.url,
 			status,
 			statusText: options.statusText || '',
@@ -93,8 +93,7 @@ export default class Response extends Body {
 			status: this.status,
 			statusText: this.statusText,
 			headers: this.headers,
-			ok: this.ok,
-			redirected: this.redirected,
+			counter: this[INTERNALS].counter,
 			size: this.size,
 			highWaterMark: this.highWaterMark
 		});
