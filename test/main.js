@@ -643,6 +643,13 @@ describe('node-fetch', () => {
 		expect(res.redirected).to.be.false;
 	});
 
+	it('should preserve the redirected property when cloning a response', async () => {
+		const res = await fetch(`${base}redirect/301`);
+		const cloned = res.clone();
+		await Promise.all([res.arrayBuffer(), cloned.arrayBuffer()]);
+		expect(cloned.redirected).to.be.true;
+	});
+
 	it('should ignore invalid headers', () => {
 		const headers = fromRawHeaders([
 			'Invalid-Header ',
