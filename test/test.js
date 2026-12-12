@@ -2538,6 +2538,18 @@ describe('Response', function () {
 		});
 	});
 
+	it('should copy the size and timeout options when cloning', function() {
+		let body = resumer().queue('a=1').end();
+		body = body.pipe(new stream.PassThrough());
+		const res = new Response(body, {size: 12, timeout: 100});
+		const cl = res.clone();
+		expect(cl.size).to.equal(12);
+		expect(cl.timeout).to.equal(100);
+		return cl.text().then(result => {
+			expect(result).to.equal('a=1');
+		});
+	});
+
 	it('should support stream as body', function() {
 		let body = resumer().queue('a=1').end();
 		body = body.pipe(new stream.PassThrough());
