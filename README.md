@@ -837,6 +837,8 @@ An Error thrown when the request is aborted in response to an `AbortSignal`'s `a
 
 **Since `3.x` types are bundled with `node-fetch`, so you don't need to install any additional packages.**
 
+Use `RequestInit` and `BodyInit` from the same implementation as the `fetch` function you call. For streamed request bodies, Node.js's built-in `fetch` uses WHATWG `ReadableStream`s, while `node-fetch` accepts Node.js `Readable` streams. If you already have a non-null WHATWG stream, you can pass it through [`Readable.fromWeb()`](https://nodejs.org/api/stream.html#streamreadablefromwebreadablestream-options) on supported Node.js versions before using it as a `node-fetch` request body.
+
 For older versions please use the type definitions from [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped):
 
 ```sh
