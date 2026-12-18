@@ -1724,6 +1724,45 @@ describe('node-fetch', () => {
 		}));
 	});
 
+	it('should not forward secure headers to a changed port on the same host', async () => {
+		const targetServer = http.createServer((req, res) => {
+			res.setHeader('Content-Type', 'application/json');
+			res.end(JSON.stringify(req.headers));
+		});
+
+		await new Promise((resolve, reject) => {
+			targetServer.once('error', reject);
+			targetServer.listen(0, local.hostname, resolve);
+		});
+
+		try {
+			const target = `http://${local.hostname}:${targetServer.address().port}/inspect`;
+			const res = await fetch(`${base}redirect-to/302/${target}`, {
+				headers: new Headers({
+					cookie: 'gets=removed',
+					cookie2: 'gets=removed',
+					authorization: 'gets=removed',
+					'www-authenticate': 'gets=removed',
+					'other-safe-headers': 'stays',
+					'x-foo': 'bar'
+				})
+			});
+			const headers = new Headers(await res.json());
+
+			expect(res.url).to.equal(target);
+			expect(headers.get('other-safe-headers')).to.equal('stays');
+			expect(headers.get('x-foo')).to.equal('bar');
+			expect(headers.get('cookie')).to.equal(null);
+			expect(headers.get('cookie2')).to.equal(null);
+			expect(headers.get('www-authenticate')).to.equal(null);
+			expect(headers.get('authorization')).to.equal(null);
+		} finally {
+			await new Promise((resolve, reject) => {
+				targetServer.close(err => err ? reject(err) : resolve());
+			});
+		}
+	});
+
 	it('should allow PATCH request', function() {
 		const url = `${base}inspect`;
 		const opts = {
