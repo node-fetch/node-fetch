@@ -50,6 +50,13 @@ const isSameProtocol = (destination, original) => {
        return orig === dest;
 };
 
+const isSamePort = (destination, original) => {
+	const orig = new URL(original).port;
+	const dest = new URL(destination).port;
+
+	return orig === dest;
+};
+
 
 /**
  * Fetch function
@@ -230,7 +237,7 @@ export default function fetch(url, opts) {
               size: request.size
 						};
 
-						if (!isDomainOrSubdomain(request.url, locationURL) || !isSameProtocol(request.url, locationURL)) {
+						if (!isDomainOrSubdomain(request.url, locationURL) || !isSameProtocol(request.url, locationURL) || !isSamePort(request.url, locationURL)) {
 							for (const name of ['authorization', 'www-authenticate', 'cookie', 'cookie2']) {
 								requestOpts.headers.delete(name);
 							}
