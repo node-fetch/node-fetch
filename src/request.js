@@ -20,11 +20,19 @@ const URL = Url.URL || whatwgUrl.URL;
 const parse_url = Url.parse;
 const format_url = Url.format;
 
+function tryDecodeURIComponent(str) {
+	try {
+		return decodeURIComponent(str);
+	} catch (err) {
+		return str;
+	}
+}
+
 /**
  * Wrapper around `new URL` to handle arbitrary URLs
  *
  * @param  {string} urlStr
- * @return {void}
+ * @return {object}
  */
 function parseURL(urlStr) {
 	/*
@@ -34,7 +42,32 @@ function parseURL(urlStr) {
 		Absolute URL: https://tools.ietf.org/html/rfc3986#section-4.3
 	*/
 	if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.exec(urlStr)) {
-		urlStr = new URL(urlStr).toString()
+		const url = new URL(urlStr);
+		const hostname = url.hostname
+			? (url.hostname.startsWith('[') && url.hostname.endsWith(']')
+				? url.hostname.slice(1, -1)
+				: url.hostname)
+			: null;
+		const auth = url.password
+			? `${tryDecodeURIComponent(url.username)}:${tryDecodeURIComponent(url.password)}`
+			: (url.username ? tryDecodeURIComponent(url.username) : null);
+		const slashes = url.href.slice(url.protocol.length, url.protocol.length + 2) === '//' || null;
+		const path = (url.pathname || '') + (url.search || '') || null;
+
+		return {
+			protocol: url.protocol || null,
+			slashes,
+			auth,
+			host: url.host || null,
+			port: url.port || null,
+			hostname,
+			hash: url.hash || null,
+			search: url.search || null,
+			query: url.search ? url.search.slice(1) : null,
+			pathname: url.pathname || null,
+			path,
+			href: url.href
+		};
 	}
 
 	// Fallback to old implementation for arbitrary URLs
@@ -153,7 +186,7 @@ export default class Request {
 	}
 
 	get url() {
-		return format_url(this[INTERNALS].parsedURL);
+		return this[INTERNALS].parsedURL.href || format_url(this[INTERNALS].parsedURL);
 	}
 
 	get headers() {
