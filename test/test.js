@@ -3038,3 +3038,43 @@ describe('issue #1290', function() {
 	});
 
 });
+
+describe('issue #1913', function() {
+	it('should parse absolute URLs and fetch without triggering DEP0169', () => {
+		const req = new Request('https://user:pass@example.com:8443/path?a=1#frag');
+		expect(req.url).to.equal('https://user:pass@example.com:8443/path?a=1#frag');
+
+		const ipv6Req = new Request('http://[::1]:8080/hello?x=1');
+		expect(ipv6Req.url).to.equal('http://[::1]:8080/hello?x=1');
+
+		let capturedParsedUrl;
+		const server = http.createServer((incoming, res) => {
+			res.end('ok');
+		});
+
+		return new Promise((resolve, reject) => {
+			server.listen(0, '127.0.0.1', () => {
+				const port = server.address().port;
+				fetch(`http://127.0.0.1:${port}/test?a=1`, {
+					agent: parsedURL => {
+						capturedParsedUrl = parsedURL;
+						return new http.Agent();
+					}
+				})
+					.then(res => res.text().then(text => ({ status: res.status, text })))
+					.then(({ status, text }) => {
+						expect(status).to.equal(200);
+						expect(text).to.equal('ok');
+						expect(capturedParsedUrl.protocol).to.equal('http:');
+						expect(capturedParsedUrl.hostname).to.equal('127.0.0.1');
+						expect(capturedParsedUrl.port).to.equal(String(port));
+						expect(capturedParsedUrl.path).to.equal('/test?a=1');
+						server.close(resolve);
+					})
+					.catch(err => {
+						server.close(() => reject(err));
+					});
+			});
+		});
+	});
+});
