@@ -1694,6 +1694,20 @@ describe('node-fetch', () => {
 		expect(json.body).to.equal('a=1');
 	});
 
+	it('should allow PUT request with readable stream as body', async () => {
+		const url = `${base}inspect`;
+		const options = {
+			method: 'PUT',
+			body: stream.Readable.from(['a=', '1'])
+		};
+		const res = await fetch(url, options);
+		const json = await res.json();
+		expect(json.method).to.equal('PUT');
+		expect(json.body).to.equal('a=1');
+		expect(json.headers['transfer-encoding']).to.equal('chunked');
+		expect(json.headers['content-length']).to.be.undefined;
+	});
+
 	it('should allow DELETE request', async () => {
 		const url = `${base}inspect`;
 		const options = {
@@ -1702,6 +1716,8 @@ describe('node-fetch', () => {
 		const res = await fetch(url, options);
 		const json = await res.json();
 		expect(json.method).to.equal('DELETE');
+		expect(json.body).to.equal('');
+		expect(json.headers['transfer-encoding']).to.be.undefined;
 	});
 
 	it('should allow DELETE request with string body', async () => {
@@ -1716,6 +1732,51 @@ describe('node-fetch', () => {
 		expect(json.body).to.equal('a=1');
 		expect(json.headers['transfer-encoding']).to.be.undefined;
 		expect(json.headers['content-length']).to.equal('3');
+	});
+
+	it('should allow DELETE request with readable stream as body', async () => {
+		const url = `${base}inspect`;
+		const options = {
+			method: 'DELETE',
+			body: stream.Readable.from(['a=', '1'])
+		};
+		const res = await fetch(url, options);
+		expect(res.status).to.equal(200);
+		const json = await res.json();
+		expect(json.method).to.equal('DELETE');
+		expect(json.body).to.equal('a=1');
+		expect(json.headers['transfer-encoding']).to.equal('chunked');
+		expect(json.headers['content-length']).to.be.undefined;
+	});
+
+	it('should keep an explicit Content-Length for DELETE request with readable stream as body', async () => {
+		const url = `${base}inspect`;
+		const options = {
+			method: 'DELETE',
+			headers: {'Content-Length': '3'},
+			body: stream.Readable.from(['a=', '1'])
+		};
+		const res = await fetch(url, options);
+		const json = await res.json();
+		expect(json.method).to.equal('DELETE');
+		expect(json.body).to.equal('a=1');
+		expect(json.headers['transfer-encoding']).to.be.undefined;
+		expect(json.headers['content-length']).to.equal('3');
+	});
+
+	it('should keep an explicit Transfer-Encoding for DELETE request with readable stream as body', async () => {
+		const url = `${base}inspect`;
+		const options = {
+			method: 'DELETE',
+			headers: {'Transfer-Encoding': 'chunked'},
+			body: stream.Readable.from(['a=', '1'])
+		};
+		const res = await fetch(url, options);
+		const json = await res.json();
+		expect(json.method).to.equal('DELETE');
+		expect(json.body).to.equal('a=1');
+		expect(json.headers['transfer-encoding']).to.equal('chunked');
+		expect(json.headers['content-length']).to.be.undefined;
 	});
 
 	it('should allow PATCH request', async () => {
