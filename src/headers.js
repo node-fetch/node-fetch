@@ -36,7 +36,7 @@ const validateHeaderValue = typeof http.validateHeaderValue === 'function' ?
  * @param {string} value
  * @returns {string}
  */
-const normalizeValue = value => String(value).replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '');
+const normalizeValue = value => String(value).replace(/^[\t\n\r ]+|(?<![\t\n\r ])[\t\n\r ]+$/g, '');
 
 /**
  * @typedef {Headers | Record<string, string> | Iterable<readonly [string, string]> | Iterable<Iterable<string>>} HeadersInit

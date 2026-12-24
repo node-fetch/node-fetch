@@ -176,6 +176,13 @@ describe('Headers', () => {
 		expect(fromInit.get('b')).to.equal('baz');
 	});
 
+	it('should normalize a header value with a long run of inner spaces in linear time', () => {
+		const value = `a${' '.repeat(100000)}b`;
+		const start = Date.now();
+		expect(new Headers([['x', value]]).get('x')).to.equal(value);
+		expect(Date.now() - start).to.be.below(1000);
+	});
+
 	it('should ignore unsupported attributes while reading headers', () => {
 		const FakeHeader = function () {};
 		// Prototypes are currently ignored
