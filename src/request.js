@@ -248,6 +248,9 @@ export const getNodeRequestOptions = request => {
 
 	if (contentLengthValue) {
 		headers.set('Content-Length', contentLengthValue);
+	} else if (request.method === 'DELETE' && request.body !== null && !headers.has('Content-Length') && !headers.has('Transfer-Encoding')) {
+		// Node.js does not use chunked encoding by default for DELETE requests.
+		headers.set('Transfer-Encoding', 'chunked');
 	}
 
 	// 4.1. Main fetch, step 2.6
