@@ -896,6 +896,19 @@ describe('node-fetch', () => {
 		});
 	});
 
+	it('should allow custom timeout on response body after clone', function() {
+		const url = `${base}slow`;
+		const opts = {
+			timeout: 20
+		};
+		return fetch(url, opts).then(res => {
+			const cloned = res.clone();
+			return expect(cloned.text()).to.eventually.be.rejected
+				.and.be.an.instanceOf(FetchError)
+				.and.have.property('type', 'body-timeout');
+		});
+	});
+
 	it('should allow custom timeout on redirected requests', function() {
 		const url = `${base}redirect/slow-chain`;
 		const opts = {
