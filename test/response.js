@@ -153,6 +153,19 @@ describe('Response', () => {
 		});
 	});
 
+	it('should support cloning a response more than once', async () => {
+		const body = stream.Readable.from('a=1');
+		const res = new Response(body);
+
+		const cl1 = res.clone();
+		expect(await cl1.text()).to.equal('a=1');
+
+		const cl2 = res.clone();
+		expect(await cl2.text()).to.equal('a=1');
+
+		expect(await res.text()).to.equal('a=1');
+	});
+
 	it('should support stream as body', () => {
 		const body = stream.Readable.from('a=1');
 		const res = new Response(body);
