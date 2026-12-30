@@ -1,7 +1,10 @@
+import {Readable} from 'node:stream';
 import {FormData as FormDataNode} from 'formdata-node';
 import chai from 'chai';
+import chaiAsPromised from 'chai-as-promised';
 import {Request, Response, FormData, Blob} from '../src/index.js';
 
+chai.use(chaiAsPromised);
 const {expect} = chai;
 
 describe('FormData', () => {
@@ -89,5 +92,50 @@ describe('FormData', () => {
 
 		expect(await fd.get('file').text()).to.equal('abc');
 		expect(fd.get('file').type).to.equal('text/html');
+	});
+
+	it('should consume URLSearchParams with case-insensitive content-type', async () => {
+		const res = new Response('foo=bar', {
+			headers: {'content-type': 'APPLICATION/X-WWW-FORM-URLENCODED;charset=UTF-8'}
+		});
+		const fd = await res.formData();
+
+		expect(fd.get('foo')).to.equal('bar');
+	});
+
+	it('should reject with TypeError and destroy body when content-type is not form data', async () => {
+		const stream = new Readable({read() {}});
+		const res = new Response(stream, {
+			headers: {'content-type': 'text/plain;charset=UTF-8'}
+		});
+
+		await expect(res.formData()).to.eventually.be.rejectedWith(TypeError, 'Failed to fetch');
+		expect(stream.destroyed).to.equal(true);
+	});
+
+	it('should reject with TypeError and destroy body when content-type is missing', async () => {
+		const res = new Response(Buffer.from('foo=bar'));
+		const {body} = res;
+
+		await expect(res.formData()).to.eventually.be.rejectedWith(TypeError, 'Failed to fetch');
+		expect(body.destroyed).to.equal(true);
+	});
+
+	it('should reject with TypeError when content-type is invalid and body is null', async () => {
+		const res = new Response(null, {
+			headers: {'content-type': 'text/plain'}
+		});
+
+		await expect(res.formData()).to.eventually.be.rejectedWith(TypeError, 'Failed to fetch');
+	});
+
+	it('should destroy body when multipart/form-data header lacks a boundary', async () => {
+		const stream = new Readable({read() {}});
+		const res = new Response(stream, {
+			headers: {'content-type': 'multipart/form-data'}
+		});
+
+		await expect(res.formData()).to.eventually.be.rejectedWith(TypeError, 'no or bad content-type header, no multipart boundary');
+		expect(stream.destroyed).to.equal(true);
 	});
 });
