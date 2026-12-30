@@ -110,7 +110,7 @@ export default class Body {
 	async formData() {
 		const ct = this.headers.get('content-type');
 
-		if (ct.startsWith('application/x-www-form-urlencoded')) {
+		if (ct && /^application\/x-www-form-urlencoded(?:\s*;|$)/i.test(ct)) {
 			const formData = new FormData();
 			const parameters = new URLSearchParams(await this.text());
 
@@ -121,8 +121,24 @@ export default class Body {
 			return formData;
 		}
 
-		const {toFormData} = await import('./utils/multipart-parser.js');
-		return toFormData(this.body, ct);
+		if (ct && /^multipart\/form-data(?:\s*;|$)/i.test(ct)) {
+			const {toFormData} = await import('./utils/multipart-parser.js');
+			try {
+				return await toFormData(this.body, ct);
+			} catch (error) {
+				if (this.body instanceof Stream) {
+					this.body.destroy();
+				}
+
+				throw error;
+			}
+		}
+
+		if (this.body instanceof Stream) {
+			this.body.destroy();
+		}
+
+		throw new TypeError('Failed to fetch');
 	}
 
 	/**
