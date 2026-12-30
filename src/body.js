@@ -277,6 +277,7 @@ export const clone = (instance, highWaterMark) => {
 		body.pipe(p2);
 		// Set instance body to teed body and return the other teed body
 		instance[INTERNALS].stream = p1;
+		instance[INTERNALS].body = p1;
 		body = p2;
 	}
 
