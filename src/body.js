@@ -260,7 +260,8 @@ async function consumeBody(data) {
 export const clone = (instance, highWaterMark) => {
 	let p1;
 	let p2;
-	let {body} = instance[INTERNALS];
+	const {body: originalBody, stream} = instance[INTERNALS];
+	let body = originalBody;
 
 	// Don't allow cloning a used body
 	if (instance.bodyUsed) {
@@ -269,12 +270,12 @@ export const clone = (instance, highWaterMark) => {
 
 	// Check that body is a stream and not form-data object
 	// note: we can't clone the form-data object without having it as a dependency
-	if ((body instanceof Stream) && (typeof body.getBoundary !== 'function')) {
+	if ((originalBody instanceof Stream) && (typeof originalBody.getBoundary !== 'function')) {
 		// Tee instance body
 		p1 = new PassThrough({highWaterMark});
 		p2 = new PassThrough({highWaterMark});
-		body.pipe(p1);
-		body.pipe(p2);
+		stream.pipe(p1);
+		stream.pipe(p2);
 		// Set instance body to teed body and return the other teed body
 		instance[INTERNALS].stream = p1;
 		body = p2;
